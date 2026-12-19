@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+
 import es.alexrotaru.app_profesors.Pregunta;
 import es.alexrotaru.app_profesors.Profesor;
 import es.alexrotaru.app_profesors.Sugerencia;
@@ -39,7 +41,7 @@ public class SugerenciaController {
     }
 
     @PostMapping
-    public ResponseEntity<?> crear(@RequestBody SugerenciaRequest datos, Authentication authentication) {
+    public ResponseEntity<?> crear(@Valid @RequestBody SugerenciaRequest datos, Authentication authentication) {
         if (authentication == null) {
             return ResponseEntity.status(401).body("No hay sesión activa");
         }

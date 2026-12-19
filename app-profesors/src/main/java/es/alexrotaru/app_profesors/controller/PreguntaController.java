@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+
 import es.alexrotaru.app_profesors.Pregunta;
 import es.alexrotaru.app_profesors.Profesor;
 import es.alexrotaru.app_profesors.dto.PreguntaRequest;
@@ -40,7 +42,7 @@ public class PreguntaController {
     }
 
     @PostMapping
-    public ResponseEntity<?> crear(@RequestBody PreguntaRequest datos, Authentication authentication) {
+    public ResponseEntity<?> crear(@Valid @RequestBody PreguntaRequest datos, Authentication authentication) {
         if (authentication == null) {
             return ResponseEntity.status(401).body("No hay sesión activa");
         }
@@ -72,7 +74,7 @@ public class PreguntaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> actualizar(@PathVariable Long id, @RequestBody PreguntaRequest datos,
+    public ResponseEntity<?> actualizar(@PathVariable Long id, @Valid @RequestBody PreguntaRequest datos,
                                          Authentication authentication) {
         if (authentication == null) {
             return ResponseEntity.status(401).body("No hay sesión activa");

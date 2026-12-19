@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 import es.alexrotaru.app_profesors.Profesor;
 import es.alexrotaru.app_profesors.dto.LoginRequest;
@@ -38,10 +39,10 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterRequest datos) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest datos) {
         try {
             Profesor nuevoProfesor = authService.registrar(datos);
-            return ResponseEntity.ok(nuevoProfesor);
+            return ResponseEntity.ok(aRespuesta(nuevoProfesor));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -62,19 +63,7 @@ public class AuthController {
             return ResponseEntity.status(404).body("Profesor no encontrado");
         }
 
-        Profesor profesor = resultado.get();
-
-        ProfesorResponse respuesta = new ProfesorResponse(
-                profesor.getId(),
-                profesor.getNombre(),
-                profesor.getApellidos(),
-                profesor.getCorreo(),
-                profesor.getAsignatura(),
-                profesor.getCursos(),
-                profesor.getRol()
-        );
-
-        return ResponseEntity.ok(respuesta);
+        return ResponseEntity.ok(aRespuesta(resultado.get()));
     }
 
     @PostMapping("/logout")
@@ -88,7 +77,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest datos, HttpServletRequest request) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest datos, HttpServletRequest request) {
         try {
             Profesor profesor = authService.login(datos);
 
@@ -105,10 +94,22 @@ public class AuthController {
             HttpSession session = request.getSession(true);
             session.setAttribute("SPRING_SECURITY_CONTEXT", context);
 
-            return ResponseEntity.ok(profesor);
+            return ResponseEntity.ok(aRespuesta(profesor));
 
         } catch (RuntimeException e) {
             return ResponseEntity.status(401).body(e.getMessage());
         }
+    }
+
+    private ProfesorResponse aRespuesta(Profesor profesor) {
+        return new ProfesorResponse(
+                profesor.getId(),
+                profesor.getNombre(),
+                profesor.getApellidos(),
+                profesor.getCorreo(),
+                profesor.getAsignatura(),
+                profesor.getCursos(),
+                profesor.getRol()
+        );
     }
 }

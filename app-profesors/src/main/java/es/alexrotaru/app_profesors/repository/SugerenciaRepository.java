@@ -13,4 +13,10 @@ public interface SugerenciaRepository extends JpaRepository<Sugerencia, Long> {
 
     // Todas las sugerencias escritas por un profesor (para la pagina general de "Sugerencias")
     List<Sugerencia> findByProfesorId(Long profesorId);
+
+    // Cuenta el total de sugerencias creadas por el profesor
+    long countByProfesorId(Long profesorId);
+
+    // Borra todas las sugerencias asociadas a una pregunta (antes de eliminar la pregunta)
+    void deleteByPreguntaId(Long preguntaId);
 }

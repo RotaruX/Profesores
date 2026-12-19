@@ -74,6 +74,10 @@ async function cargarSugerencias() {
 
             if (respuesta.ok) {
                 item.remove();
+                if (lista.children.length === 0) {
+                    vacio.hidden = false;
+                }
+                mostrarMensajeExito('sugerencias-mensaje', 'Sugerencia eliminada correctamente.');
             } else {
                 alert('No se pudo eliminar la sugerencia.');
             }

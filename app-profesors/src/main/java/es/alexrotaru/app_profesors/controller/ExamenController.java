@@ -14,6 +14,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -144,6 +146,40 @@ public class ExamenController {
 
         Examen actualizado = examenRepository.save(examen);
         return ResponseEntity.ok(aDetalle(actualizado));
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<?> eliminar(@PathVariable Long id, Authentication authentication) {
+        if (authentication == null) {
+            return ResponseEntity.status(401).body("No hay sesión activa");
+        }
+
+        Profesor profesor = profesorRepository.findByCorreo(authentication.getName())
+                .orElseThrow(() -> new RuntimeException("Profesor no encontrado"));
+
+        Examen examen = examenRepository.findById(id).orElse(null);
+        if (examen == null) {
+            return ResponseEntity.status(404).body("Examen no encontrado");
+        }
+
+        if (!examen.getProfesor().getId().equals(profesor.getId())) {
+            return ResponseEntity.status(403).body("No tienes permiso para eliminar este examen");
+        }
+
+        // Si habia un documento subido en disco, lo borramos tambien sin fallar si ya no existe
+        if (examen.getArchivoUrl() != null && !examen.getArchivoUrl().isBlank()) {
+            String nombreArchivo = Paths.get(examen.getArchivoUrl()).getFileName().toString();
+            try {
+                Files.deleteIfExists(Paths.get(uploadDirExamenes).resolve(nombreArchivo));
+            } catch (IOException ignored) {
+            }
+        }
+
+        // Al borrar el examen, JPA elimina automaticamente sus filas en examen_preguntas
+        // (sin borrar las preguntas del banco personal del profesor).
+        examenRepository.delete(examen);
+        return ResponseEntity.ok("Examen eliminado");
     }
 
     private ExamenResponse aRespuesta(Examen e) {

@@ -32,3 +32,17 @@ function activarLogout() {
         window.location.href = 'login.html';
     });
 }
+
+// Muestra un mensaje temporal de exito en un elemento <p class="form-message form-message--success">
+function mostrarMensajeExito(idElemento, texto) {
+    const caja = document.getElementById(idElemento);
+    if (!caja) return;
+
+    caja.textContent = texto;
+    caja.hidden = false;
+
+    clearTimeout(caja._temporizadorOcultar);
+    caja._temporizadorOcultar = setTimeout(function () {
+        caja.hidden = true;
+    }, 4000);
+}

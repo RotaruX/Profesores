@@ -51,7 +51,7 @@ function renderizarCardVista(pregunta) {
     const btnEliminar = card.querySelector('.btn-eliminar-pregunta');
     btnEliminar.addEventListener('click', async function (evento) {
         evento.stopPropagation();
-        const confirmar = confirm('¿Seguro que quieres eliminar esta pregunta?');
+        const confirmar = confirm('¿Seguro que quieres eliminar esta pregunta? Se quitará de los exámenes en los que aparezca y se borrarán sus sugerencias.');
         if (!confirmar) return;
 
         const respuesta = await fetch(API_URL + '/preguntas/' + pregunta.id, {
@@ -61,6 +61,10 @@ function renderizarCardVista(pregunta) {
 
         if (respuesta.ok) {
             card.remove();
+            if (grid.children.length === 0) {
+                document.getElementById('preguntas-vacio').hidden = false;
+            }
+            mostrarMensajeExito('preguntas-mensaje', 'Pregunta eliminada correctamente.');
         } else {
             const mensaje = await respuesta.text();
             alert(mensaje);

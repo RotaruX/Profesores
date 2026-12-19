@@ -188,6 +188,11 @@ body {
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
   transition: background 0.15s ease;
 }
 
@@ -354,6 +359,11 @@ body {
 .btn-inline {
   width: auto;
   padding: 0.65rem 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
 }
 
 .btn-secondary {
@@ -366,6 +376,11 @@ body {
   font-weight: 500;
   font-size: 0.9rem;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
 }
 
 .empty-state {
@@ -387,8 +402,27 @@ body {
 
 @media (max-width: 800px) {
   .app-layout { flex-direction: column; }
-  .sidebar { width: 100%; flex-direction: row; overflow-x: auto; }
+  .sidebar {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 0.9rem 1.25rem;
+  }
+  .sidebar-logo {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 0.35rem;
+  }
+  .nav-item {
+    margin-bottom: 0;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
   .nav-item--logout { margin-top: 0; margin-left: auto; }
+  .main-content { padding: 1.5rem 1.25rem; }
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
@@ -566,67 +600,42 @@ body {
   background: var(--blanco);
   border: 2px solid transparent;
   border-radius: 12px;
-  padding: 14px 30px 18px 14px;
+  padding: 14px 44px 14px 14px;
   cursor: pointer;
-  max-height: 110px;
-  overflow: hidden;
-  transition: max-height 0.22s ease, transform 0.18s ease, box-shadow 0.18s ease, border-color 0.15s ease;
+  transition: box-shadow 0.18s ease, border-color 0.15s ease;
 }
-
-/* Difumina el final del texto cuando esta recortado, para que se note que hay mas */
-.pregunta-card::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 26px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--blanco));
-  transition: opacity 0.15s ease;
-}
-
-.pregunta-card {
-  position: relative;
-  background: var(--blanco);
-  border: 2px solid transparent;
-  border-radius: 12px;
-  padding: 14px 34px 18px 14px;
-  cursor: pointer;
-  max-height: 110px;
-  overflow: hidden;
-  transition: max-height 0.22s ease, box-shadow 0.18s ease, border-color 0.15s ease;
-}
-
-.pregunta-card::after {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 26px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), var(--blanco));
-  transition: opacity 0.15s ease;
-}
-
-/* En pantallas con raton (ordenador), tambien se expande al pasar por encima */
-@media (hover: hover) and (pointer: fine) {
-  .pregunta-card:hover {
-    max-height: 500px;
-    box-shadow: 0 14px 30px rgba(23, 37, 84, 0.18);
-    z-index: 2;
-  }
-  .pregunta-card:hover::after { opacity: 0; }
-}
-
-/* En cualquier dispositivo (con o sin raton), tocar la card la expande */
-.pregunta-card--expandida {
-  max-height: 500px;
-  box-shadow: 0 14px 30px rgba(23, 37, 84, 0.18);
-  z-index: 2;
-}
-.pregunta-card--expandida::after { opacity: 0; }
 
 .pregunta-card-texto {
   font-size: 0.85rem;
   line-height: 1.5;
   color: var(--azul-noche);
   margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* En pantallas con raton (ordenador), el texto completo se muestra al pasar por encima */
+@media (hover: hover) and (pointer: fine) {
+  .pregunta-card:hover {
+    box-shadow: 0 14px 30px rgba(23, 37, 84, 0.14);
+    z-index: 2;
+  }
+  .pregunta-card:hover .pregunta-card-texto {
+    display: block;
+    -webkit-line-clamp: unset;
+  }
+}
+
+/* En cualquier dispositivo, la clase expandida muestra todo el enunciado */
+.pregunta-card--expandida {
+  box-shadow: 0 14px 30px rgba(23, 37, 84, 0.14);
+  z-index: 2;
+}
+.pregunta-card--expandida .pregunta-card-texto {
+  display: block;
+  -webkit-line-clamp: unset;
 }
 
 .pregunta-card-tag {
@@ -672,6 +681,9 @@ body {
 }
 
 @media (max-width: 600px) {
+  .main-content {
+    padding: 1.25rem 1rem;
+  }
   .preguntas-grid {
     grid-template-columns: 1fr;
   }
@@ -681,11 +693,24 @@ body {
   }
   .content-actions {
     display: flex;
+    flex-wrap: wrap;
+    width: 100%;
   }
   .content-actions .btn-secondary,
   .content-actions .btn-primary {
-    flex: 1;
-    text-align: center;
+    flex: 1 1 140px;
+  }
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+  .modal-actions .btn-secondary,
+  .modal-actions .btn-primary {
+    flex: 1 1 130px;
+  }
+  .btn-eliminar-examen {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 0.25rem;
   }
 }
 
@@ -712,6 +737,7 @@ body {
 
 .pregunta-card--gestion {
   cursor: pointer;
+  padding-right: 14px;
 }
 
 .pregunta-card-actions {
@@ -801,3 +827,25 @@ body {
 }
 
 .link-btn { text-decoration: none; display: inline-block; }
+
+.examen-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.examen-card-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #F1F5F9;
+}
+
+.btn-eliminar-examen {
+  margin-right: auto;
+}
+
+.documento-link-wrap {
+  margin-bottom: 0.75rem;
+}

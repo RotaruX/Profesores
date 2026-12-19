@@ -31,30 +31,30 @@
       <div class="metrics-grid">
         <div class="metric-card">
           <div class="metric-label">Exámenes</div>
-          <div class="metric-value">0</div>
+          <div id="metric-examenes" class="metric-value">0</div>
         </div>
         <div class="metric-card">
           <div class="metric-label">Preguntas</div>
-          <div class="metric-value">0</div>
+          <div id="metric-preguntas" class="metric-value">0</div>
         </div>
         <div class="metric-card">
-          <div class="metric-label">Trabajos</div>
-          <div class="metric-value">0</div>
+          <div class="metric-label">Documentos subidos</div>
+          <div id="metric-documentos" class="metric-value">0</div>
         </div>
         <div class="metric-card">
           <div class="metric-label metric-label--warning">Sugerencias</div>
-          <div class="metric-value metric-value--warning">0</div>
+          <div id="metric-sugerencias" class="metric-value metric-value--warning">0</div>
         </div>
       </div>
 
       <div class="quick-actions-title">Acciones rápidas</div>
       <div class="quick-actions">
-        <a href="examenes.html" class="btn-primary btn-inline">Crear examen</a>
-        <button class="btn-secondary" disabled>Añadir pregunta</button>
-        <button class="btn-secondary" disabled>Ver sugerencias</button>
+        <a href="crear-examen.html" class="btn-primary btn-inline">Crear examen</a>
+        <a href="preguntas.html" class="btn-secondary">Añadir pregunta</a>
+        <a href="sugerencias.html" class="btn-secondary">Ver sugerencias</a>
       </div>
 
-      <div class="empty-state">
+      <div id="empty-state" class="empty-state" hidden>
         <p class="empty-state-title">Todavía no hay materiales guardados</p>
         <p class="empty-state-text">Exámenes, preguntas y sugerencias aparecerán aquí a medida que las vayas construyendo.</p>
       </div>

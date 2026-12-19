@@ -3,9 +3,9 @@ package es.alexrotaru.app_profesors.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +21,7 @@ import es.alexrotaru.app_profesors.dto.PreguntaRequest;
 import es.alexrotaru.app_profesors.dto.PreguntaResponse;
 import es.alexrotaru.app_profesors.repository.PreguntaRepository;
 import es.alexrotaru.app_profesors.repository.ProfesorRepository;
+import es.alexrotaru.app_profesors.repository.SugerenciaRepository;
 
 @RestController
 @RequestMapping("/preguntas")
@@ -28,10 +29,14 @@ public class PreguntaController {
 
     private final PreguntaRepository preguntaRepository;
     private final ProfesorRepository profesorRepository;
+    private final SugerenciaRepository sugerenciaRepository;
 
-    public PreguntaController(PreguntaRepository preguntaRepository, ProfesorRepository profesorRepository) {
+    public PreguntaController(PreguntaRepository preguntaRepository,
+                              ProfesorRepository profesorRepository,
+                              SugerenciaRepository sugerenciaRepository) {
         this.preguntaRepository = preguntaRepository;
         this.profesorRepository = profesorRepository;
+        this.sugerenciaRepository = sugerenciaRepository;
     }
 
     @PostMapping
@@ -95,6 +100,7 @@ public class PreguntaController {
     }
 
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<?> eliminar(@PathVariable Long id, Authentication authentication) {
         if (authentication == null) {
             return ResponseEntity.status(401).body("No hay sesión activa");
@@ -112,14 +118,13 @@ public class PreguntaController {
             return ResponseEntity.status(403).body("No tienes permiso para eliminar esta pregunta");
         }
 
-        try {
-            preguntaRepository.delete(pregunta);
-            return ResponseEntity.ok("Pregunta eliminada");
-        } catch (DataIntegrityViolationException e) {
-            // Salta si la pregunta esta siendo usada en algun examen (tabla examen_preguntas)
-            return ResponseEntity.badRequest()
-                    .body("Esta pregunta está siendo usada en uno o más exámenes. Quítala de esos exámenes antes de eliminarla.");
-        }
+        // Primero eliminamos sus sugerencias y su relacion en examen_preguntas,
+        // y por ultimo borramos la pregunta de la tabla preguntas.
+        sugerenciaRepository.deleteByPreguntaId(id);
+        preguntaRepository.desvincularDeExamenes(id);
+        preguntaRepository.delete(pregunta);
+
+        return ResponseEntity.ok("Pregunta eliminada");
     }
 
     private PreguntaResponse aRespuesta(Pregunta p) {

@@ -11,6 +11,7 @@ async function iniciar() {
     if (examenId) {
         document.querySelector('.dashboard-title').textContent = 'Editar examen';
         document.getElementById('btn-guardar-examen').textContent = 'Guardar cambios';
+        document.getElementById('btn-eliminar-examen').hidden = false;
         await cargarExamenExistente();
     }
 
@@ -31,7 +32,7 @@ async function cargarExamenExistente() {
     document.getElementById('examen-curso').dataset.valorInicial = examen.curso;
 
     examen.preguntas.forEach(p => preguntasSeleccionadas.add(p.id));
-    
+
     if (examen.archivoUrl) {
         const enlace = document.getElementById('ver-documento-link');
         enlace.href = API_URL + examen.archivoUrl;
@@ -67,6 +68,17 @@ function actualizarCursoActual() {
     document.getElementById('curso-actual').textContent = texto;
 }
 
+function alternarSeleccionPregunta(card) {
+    const id = Number(card.dataset.id);
+    if (preguntasSeleccionadas.has(id)) {
+        preguntasSeleccionadas.delete(id);
+        card.classList.remove('pregunta-card--seleccionada');
+    } else {
+        preguntasSeleccionadas.add(id);
+        card.classList.add('pregunta-card--seleccionada');
+    }
+}
+
 async function cargarPreguntas() {
     const respuesta = await fetch(API_URL + '/preguntas', { credentials: 'include' });
     const preguntas = await respuesta.json();
@@ -92,22 +104,37 @@ async function cargarPreguntas() {
         card.innerHTML =
             '<button type="button" class="pregunta-card-check" aria-label="Seleccionar pregunta"></button>' +
             '<p class="pregunta-card-texto">' + pregunta.texto + '</p>' +
-            (pregunta.asignatura ? '<span class="pregunta-card-tag">' + pregunta.asignatura + '</span>' : '');
+            (pregunta.asignatura ? '<span class="pregunta-card-tag">' + pregunta.asignatura + '</span>' : '') +
+            '<div class="pregunta-card-actions">' +
+                '<button type="button" class="link-btn link-btn--danger btn-eliminar-pregunta">Eliminar</button>' +
+            '</div>';
 
+        // Pulsar en cualquier parte de la tarjeta (incluido el circulo) selecciona o deselecciona la pregunta
         card.addEventListener('click', function () {
-            card.classList.toggle('pregunta-card--expandida');
+            alternarSeleccionPregunta(card);
         });
 
-        const check = card.querySelector('.pregunta-card-check');
-        check.addEventListener('click', function (evento) {
+        const btnEliminar = card.querySelector('.btn-eliminar-pregunta');
+        btnEliminar.addEventListener('click', async function (evento) {
             evento.stopPropagation();
-            const id = Number(card.dataset.id);
-            if (preguntasSeleccionadas.has(id)) {
-                preguntasSeleccionadas.delete(id);
-                card.classList.remove('pregunta-card--seleccionada');
+            const confirmar = confirm('¿Seguro que quieres eliminar esta pregunta? Se quitará de los exámenes en los que aparezca y se borrarán sus sugerencias.');
+            if (!confirmar) return;
+
+            const resp = await fetch(API_URL + '/preguntas/' + pregunta.id, {
+                method: 'DELETE',
+                credentials: 'include'
+            });
+
+            if (resp.ok) {
+                preguntasSeleccionadas.delete(pregunta.id);
+                card.remove();
+                if (grid.children.length === 0) {
+                    vacio.hidden = false;
+                }
+                mostrarMensajeExito('preguntas-mensaje', 'Pregunta eliminada correctamente.');
             } else {
-                preguntasSeleccionadas.add(id);
-                card.classList.add('pregunta-card--seleccionada');
+                const mensaje = await resp.text();
+                alert(mensaje);
             }
         });
 
@@ -138,6 +165,25 @@ document.getElementById('btn-anadir-pregunta').addEventListener('click', async f
         cargarPreguntas();
     } else {
         alert('No se pudo guardar la pregunta.');
+    }
+});
+
+document.getElementById('btn-eliminar-examen').addEventListener('click', async function () {
+    if (!examenId) return;
+
+    const confirmar = confirm('¿Seguro que quieres eliminar este examen? Las preguntas seguirán en tu banco.');
+    if (!confirmar) return;
+
+    const respuesta = await fetch(API_URL + '/examenes/' + examenId, {
+        method: 'DELETE',
+        credentials: 'include'
+    });
+
+    if (respuesta.ok) {
+        window.location.href = 'examenes.html?borrado=1';
+    } else {
+        const mensaje = await respuesta.text();
+        alert(mensaje);
     }
 });
 
